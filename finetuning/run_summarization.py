@@ -52,7 +52,7 @@ from transformers.utils.versions import require_version
 
 
 # Will error if the minimal version of Transformers is not installed. Remove at your own risks.
-from src.finetuning.trainer import CustomTrainer
+from finetuning.trainer import CustomTrainer
 
 check_min_version("4.30.0")  # current version: 4.30.2
 
