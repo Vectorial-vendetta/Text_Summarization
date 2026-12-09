@@ -77,9 +77,6 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
             callbacks,
             optimizers
         )
-        self._max_length = 128
-        self._num_beams = 8
-
         self.ori_validation_dataset = ori_validation_dataset
         self.data_collator_for_val_test = data_collator_for_val_test
         self.test_dataset = test_dataset
@@ -192,7 +189,6 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
                 model, inputs, prediction_loss_only=prediction_loss_only, ignore_keys=ignore_keys
             )
 
-        has_labels = "labels" in inputs
         inputs = self._prepare_inputs(inputs)
 
         # XXX: adapt synced_gpus for fairscale as well
@@ -201,7 +197,8 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
         gen_kwargs = self._gen_kwargs.copy()
         if gen_kwargs.get("max_length") is None and gen_kwargs.get("max_new_tokens") is None:
             gen_kwargs["max_length"] = 128
-        gen_kwargs["num_beams"] = 4
+        if gen_kwargs.get("num_beams") is None:
+            gen_kwargs["num_beams"] = 4
         default_synced_gpus = False
         gen_kwargs["synced_gpus"] = (
             gen_kwargs["synced_gpus"] if gen_kwargs.get("synced_gpus") is not None else default_synced_gpus
@@ -231,15 +228,16 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
         elif gen_config.max_new_tokens is not None and generated_tokens.shape[-1] < gen_config.max_new_tokens + 1:
             generated_tokens = self._pad_tensors_to_max_len(generated_tokens, gen_config.max_new_tokens + 1)
 
-        if "src_select_indices" in inputs:  # for training / contrastive dev set
+        if "src_select_indices" in inputs:  # Contrastive labels do not align with generated summaries.
             with torch.no_grad():
                 # compute loss on predict data
                 loss, lm_loss, margin_loss, model_output = self._compute_loss(model, inputs)
                 # print(f"lm loss: {lm_loss}, margin loss: {margin_loss}")
-        else:  # for original validation set and test set
+            labels = None
+        else:
             loss = None
+            labels = inputs.get("labels")
 
-        labels = None
         return (loss, generated_tokens, labels)
 
     def evaluation_loop(
@@ -340,40 +338,6 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
             # Prediction step
             loss, logits, labels = self.prediction_step(model, inputs, prediction_loss_only, ignore_keys=ignore_keys)
             inputs_decode = self._prepare_input(inputs["input_ids"]) if args.include_inputs_for_metrics else None
-
-            # show the input documents and generated summaries, to make sure the training process is correct
-            if step == 0:
-                # XXX: adapt synced_gpus for fairscale as well
-                gen_kwargs = {
-                    "max_length": self._max_length if self._max_length is not None else self.model.config.max_length,
-                    "num_beams": self._num_beams if self._num_beams is not None else self.model.config.num_beams,
-                    "synced_gpus": False,
-                }
-
-                if self.tokenizer is not None:
-                    # some fileds got filtered out here
-                    generation_inputs = {k: v for k, v in inputs.items() if k in self.tokenizer.model_input_names}
-                    # very ugly hack to make it work
-                    generation_inputs["input_ids"] = generation_inputs.pop(self.tokenizer.model_input_names[0])
-                else:
-                    generation_inputs = {"input_ids": inputs["input_ids"]}
-                print("source article:")
-                print(self.tokenizer.batch_decode(generation_inputs["input_ids"]))
-
-                if torch.cuda.is_available():
-                    generation_inputs["input_ids"] = generation_inputs["input_ids"].to('cuda')
-                    generation_inputs["attention_mask"] = generation_inputs["attention_mask"].to('cuda')
-
-                generated_tokens = self.model.generate(
-                    **generation_inputs,
-                    **gen_kwargs,
-                )
-                decoded_generations = self.tokenizer.batch_decode(generated_tokens)
-                print("generation")
-                print(decoded_generations)
-
-            # if is_torch_tpu_available():
-            #     xm.mark_step()
 
             # Update containers on host
             if loss is not None:
@@ -601,6 +565,7 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
             ignore_keys=ignore_keys,
             metric_key_prefix="test",
         )
+        self.log(test_output.metrics)
         # save generated summaries to disk
         test_summary_file = os.path.join(self.args.output_dir, f"STEP-{self.state.global_step}_test_generated_summaries.json")
         # Replace -100s used for padding as we can't decode them
@@ -629,6 +594,7 @@ class SeqUnlikelihoodTrainer(Seq2SeqTrainer):
             ignore_keys=ignore_keys,
             metric_key_prefix="ori_val",
         )
+        self.log(output.metrics)
         # save generated summaries to disk
         summary_file = os.path.join(
             self.args.output_dir,

@@ -8,8 +8,6 @@ from transformers.modeling_outputs import BaseModelOutput
 from typing import *
 import torch.nn.functional as F
 
-from utils import print_gpu_usage
-
 
 @dataclass
 class Seq2SeqContrastiveOutput(ModelOutput):
@@ -331,7 +329,6 @@ class T5ForContrastive(T5ForConditionalGeneration):
         ###################
         #     Encoder     #
         ###################
-        # print_gpu_usage("GPU Memory (before encoding the source)")
         if encoder_outputs is None:
             # encode the dialogues
             encoder_outputs = self.encoder(
@@ -373,7 +370,6 @@ class T5ForContrastive(T5ForConditionalGeneration):
         #     Decoder     #
         ###################
         # print("=== size of [decoder input ids]", decoder_input_ids.size())
-        # print_gpu_usage("GPU Memory (after encoding the source, before decoding)")
         decoder_outputs = self.decoder(
             input_ids=decoder_input_ids,
             attention_mask=decoder_attention_mask,
@@ -390,7 +386,6 @@ class T5ForContrastive(T5ForConditionalGeneration):
         # N x seq_len x vocab_size
         # lm_logits = F.linear(decoder_last_hidden_state, self.model.shared.weight, bias=self.final_logits_bias)
         lm_logits = self.lm_head(decoder_last_hidden_state)
-        # print_gpu_usage("GPU Memory (after decoding)")
         return Seq2SeqContrastiveOutput(
             loss=torch.FloatTensor([-1]),  # a placeholder to make sure prediction step doesn't break
             logits=lm_logits,
