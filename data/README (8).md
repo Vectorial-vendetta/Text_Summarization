@@ -48,7 +48,7 @@ category rotates as `(idx + i) mod 4`.
 | `circumstance` | A time, place, quantity or manner replaced by a value the dialogue contradicts |
 | `coreference` | An action or statement attributed to the wrong person |
 
-Pairs per category in the training file: entity 235, circumstance 231, negation 224, coreference 210.
+Pairs per category in the training file: entity 235, circumstance 231, negation 223, coreference 211.
 Dev file: negation 81, circumstance 78, entity 73, coreference 68.
 
 ## How the data was generated
