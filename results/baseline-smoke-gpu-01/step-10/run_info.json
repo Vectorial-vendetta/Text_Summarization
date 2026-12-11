@@ -1,0 +1,37 @@
+{
+  "mode": "baseline-smoke",
+  "run_id": "baseline-smoke-gpu-01",
+  "model": "facebook/bart-base",
+  "seed": 42,
+  "steps": 10,
+  "eval_every": 10,
+  "code_commit": "d981d06429297f0332355647d3c1b00cabf36aa6",
+  "tracked_changes": false,
+  "python": "3.11.18",
+  "pytorch": "2.2.2+cu121",
+  "transformers": "4.30.2",
+  "device": "NVIDIA L40S",
+  "fp16": false,
+  "inputs": {
+    "train": {
+      "name": "train.json",
+      "sha256": "a149a97dddade5852d9ba70f9760f32b89426f86c41d550ae0ca7106387707c0",
+      "rows": 50
+    },
+    "validation": {
+      "name": "validation.json",
+      "sha256": "7b7cdddad75b1c6bbca36c457c3ac62d260de5ba4830b7c483569632caf3829c",
+      "rows": 10
+    },
+    "test": {
+      "name": "test.json",
+      "sha256": "66089b8d30a3c5d992df724b77d91b7ebcd85bc670f46340ba3a6e30d12f31c7",
+      "rows": 10
+    }
+  },
+  "checkpoint_step": 10,
+  "job_ids": [
+    "2217747"
+  ],
+  "checkpoint_retained": true
+}
