@@ -1,18 +1,18 @@
 import os
-import re
+import evaluate
 import nltk
 
 import numpy as np
 
-from datasets import load_metric, load_dataset
+from datasets import load_dataset
 from huggingface_hub.utils import logging
 from transformers import HfArgumentParser, Seq2SeqTrainingArguments, BartTokenizerFast, PegasusTokenizerFast, \
-    T5TokenizerFast, DataCollatorForSeq2Seq
+    T5TokenizerFast, DataCollatorForSeq2Seq, set_seed
 
 from margin_contrast.callbacks import CustomWandbCallback
 from margin_contrast.margin_contrast_data import ContrastiveMultiDataset, DataCollatorForContrastive
 from margin_contrast.margin_contrast_models import BartForContrastive, T5ForContrastive, PegasusForContrastive
-from margin_contrast.margin_contrast_trainer import MarginContrastTrainer
+from margin_contrast.margin_contrast_trainer import SeqUnlikelihoodTrainer
 
 logger = logging.get_logger(__name__)
 
@@ -44,7 +44,8 @@ def main():
     parser.add_argument('--validation_file', type=str, help="file for original development set (instead of contrastive)")
     parser.add_argument('--test_file', type=str, help="file for original test set (instead of contrastive)")
     parser.add_argument('--ori_dev_test_batch_size', type=int, default=8)
-    parser.add_argument('--resume_from_ckpt', type=bool, default=False)
+    parser.add_argument('--preprocessing_num_workers', type=int, default=4)
+    parser.add_argument('--resume_from_ckpt', action='store_true')
     training_args, other_args = parser.parse_args_into_dataclasses()
 
     # very important, otherwise only those columns included in model.forward will be kept,
@@ -53,6 +54,7 @@ def main():
 
     training_args.alpha = other_args.alpha
     training_args.theta = other_args.theta
+    set_seed(training_args.seed)
 
     if other_args.model_type == "bart":
         model = BartForContrastive.from_pretrained(other_args.model_name_or_path)
@@ -137,7 +139,7 @@ def main():
         ori_validation_dataset = ori_validation_dataset.map(
             preprocess_function,
             batched=True,
-            num_proc=4,
+            num_proc=other_args.preprocessing_num_workers,
             remove_columns=None,
             load_from_cache_file=False,
             desc="Running tokenizer on validation dataset",
@@ -148,7 +150,7 @@ def main():
         test_dataset = test_dataset.map(
             preprocess_function,
             batched=True,
-            num_proc=4,
+            num_proc=other_args.preprocessing_num_workers,
             remove_columns=None,
             load_from_cache_file=False,
             desc="Running tokenizer on test dataset",
@@ -164,9 +166,8 @@ def main():
         pad_to_multiple_of=8 if training_args.fp16 else None,
     )
 
-    custom_wandb_callback = CustomWandbCallback()
-
-    metric = load_metric("rouge")
+    callbacks = [CustomWandbCallback()] if "wandb" in training_args.report_to else []
+    metric = evaluate.load("rouge")
 
     def postprocess_text(preds, labels):
         preds = [pred.strip() for pred in preds]
@@ -193,14 +194,14 @@ def main():
 
         result = metric.compute(predictions=decoded_preds, references=decoded_labels, use_stemmer=True)
         # Extract a few results from ROUGE
-        result = {key: value.mid.fmeasure * 100 for key, value in result.items()}
+        result = {key: value * 100 for key, value in result.items()}
 
         prediction_lens = [np.count_nonzero(pred != tokenizer.pad_token_id) for pred in preds]
         result["gen_len"] = np.mean(prediction_lens)
         result = {k: round(v, 4) for k, v in result.items()}
         return result
 
-    trainer = MarginContrastTrainer(
+    trainer = SeqUnlikelihoodTrainer(
         model=model,
         args=training_args,
         train_dataset=train_dataset,
@@ -210,12 +211,13 @@ def main():
         data_collator=data_collator,
         data_collator_for_val_test=data_collator_for_val_test,
         tokenizer=tokenizer,
-        callbacks=[custom_wandb_callback],
+        callbacks=callbacks,
         compute_metrics=compute_metrics if training_args.predict_with_generate else None,
         ori_dev_test_batch_size=other_args.ori_dev_test_batch_size
     )
 
-    trainer.train(resume_from_checkpoint=other_args.resume_from_ckpt)
+    trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint or other_args.resume_from_ckpt)
+    trainer.save_state()
 
 
 if __name__ == '__main__':
