@@ -1,0 +1,30 @@
+[
+  {
+    "epoch": 32.58,
+    "learning_rate": 0.0,
+    "loss": 0.0873,
+    "step": 15000
+  },
+  {
+    "epoch": 32.58,
+    "eval_gen_len": 29.62469437652812,
+    "eval_loss": 2.573046922683716,
+    "eval_rouge1": 53.1763,
+    "eval_rouge2": 27.8615,
+    "eval_rougeL": 43.5206,
+    "eval_rougeLsum": 48.4089,
+    "eval_runtime": 128.9102,
+    "eval_samples_per_second": 6.346,
+    "eval_steps_per_second": 3.173,
+    "step": 15000
+  },
+  {
+    "epoch": 32.58,
+    "step": 15000,
+    "total_flos": 2.0796787561058304e+17,
+    "train_loss": 0.43716812155644097,
+    "train_runtime": 28006.1444,
+    "train_samples_per_second": 17.139,
+    "train_steps_per_second": 0.536
+  }
+]

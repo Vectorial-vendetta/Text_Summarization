@@ -1,0 +1,12 @@
+{
+  "predict_gen_len": 29.542124542124544,
+  "predict_loss": 2.639721155166626,
+  "predict_rouge1": 51.7311,
+  "predict_rouge2": 26.6698,
+  "predict_rougeL": 42.3749,
+  "predict_rougeLsum": 47.7433,
+  "predict_runtime": 127.9865,
+  "predict_samples": 819,
+  "predict_samples_per_second": 6.399,
+  "predict_steps_per_second": 3.203
+}
