@@ -1,6 +1,5 @@
-runs/
-data/samsum/
-.ipynb_checkpoints/
-__pycache__/
-.venv-hpc/
-.lock
+checkpoint-*/
+*.bin
+*.pt
+*.pth
+*.ckpt
