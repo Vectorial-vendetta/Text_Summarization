@@ -1,0 +1,28 @@
+{
+  "run": "bart-base_pairs_s43",
+  "model": "facebook/bart-base",
+  "model_revision": "aadd2ab0ae0c8268c7c9693540e9904811f36177",
+  "model_type": "bart",
+  "method": "pairs",
+  "seed": 43,
+  "max_steps": 400,
+  "eval_steps": 400,
+  "effective_batch": 8,
+  "lr": 3e-05,
+  "weight_decay": 0.01,
+  "alpha": 1.0,
+  "save_model": false,
+  "git_commit": "d29d2bca6693f44b10d43bcfb04f12afa2183d0a",
+  "branch": "main",
+  "repo": "https://github.com/731935354/symbolic_distill_contrastive_summ.git",
+  "inputs_sha256": {
+    "contrast_train_160.jsonl": "878554cfb86121adfc1344f2491691ad045b54ea1bdca95896b7eff03c368cc7",
+    "contrast_dev_40.jsonl": "d7fb9006f540d865f5f75bfa567bbc4609fa9eb42a0d8f6e06f1b7a7064b4c5f",
+    "train_mle.jsonl": "5fae07d61f7befa4d71c6cc87da4ddef68f16425fa4d93dd14cc53a28bf15bef",
+    "train_seqdistill.jsonl": "32e7e364c7bf919e94594ede0863ea95068f551a04ab866cd77dd3cad7e93b12",
+    "samsum_val_200.json": "99b20549ff13c88c5e3d38f669e879cafb52ebdc87ad5394e7fc50021db8ad09",
+    "samsum.test.json": "020c2fc43360a2c5d4655cf32e818f2ca48c3511dcd3a0433b74ebae19e2061f"
+  },
+  "elapsed_seconds": 225,
+  "slurm_job_id": "2257376"
+}
