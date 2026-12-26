@@ -15,4 +15,13 @@ Legion job `2257377` fine-tuned BART-large for 15,000 optimizer steps using 300 
 
 The run used a padding fix that maps prediction padding from `-100` to the tokenizer padding ID before decoding for ROUGE. The run metadata records the base commit and the working-tree modification.
 
-AlignScore for this run is pending.
+## Test AlignScore-large
+
+Legion job `2260387` scored the same 819 SAMSum test dialogues with RoBERTa-large in `nli_sp` mode.
+
+| Summaries | Mean AlignScore |
+| --- | ---: |
+| Controlled MarginContrast | 0.6572 |
+| Human reference | 0.8054 |
+
+[Per-dialogue scores and test IDs](alignscore_large.json)
