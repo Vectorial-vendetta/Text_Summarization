@@ -1,0 +1,4 @@
+method,n_seeds,alignscore_mean,alignscore_sample_sd
+MLE,3,0.54421963,0.00138139
+SeqDistill,3,0.66931681,0.00715056
+PairContrast,3,0.67102553,0.01114398

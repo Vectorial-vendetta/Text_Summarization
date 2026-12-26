@@ -1,0 +1,44 @@
+{
+  "mode": "margin",
+  "run_id": "ext2-controlled-margin-03",
+  "model": "facebook/bart-large",
+  "seed": 42,
+  "steps": 15000,
+  "eval_every": 500,
+  "code_commit": "d981d06429297f0332355647d3c1b00cabf36aa6",
+  "tracked_changes": true,
+  "python": "3.11.18",
+  "pytorch": "2.2.2+cu121",
+  "transformers": "4.30.2",
+  "device": "NVIDIA L40S",
+  "fp16": false,
+  "inputs": {
+    "train": {
+      "name": "train_finegrained_contrast_300.jsonl",
+      "sha256": "8106c2a3836ab04890068a8fe312c5c56254dd6b903414a53e490eb1f438fa36",
+      "rows": 300
+    },
+    "validation": {
+      "name": "validation.json",
+      "sha256": "6a8196f832ff65773660674cc0d1066658f46747262b3d93098b8378a9cc3e70",
+      "rows": 818
+    },
+    "test": {
+      "name": "test.json",
+      "sha256": "bb401780b945a67ef08c8779ff090388e6fa74288c8bba24ae3bbad1d47ac0fb",
+      "rows": 819
+    },
+    "contrast_dev": {
+      "name": "validation_finegrained_contrast.jsonl",
+      "sha256": "7d9051f42e87d2f9c48ee68845559c0879101aa289088e43102b6598b0572e6f",
+      "rows": 100
+    }
+  },
+  "theta": 15.0,
+  "alpha": 1.0,
+  "checkpoint_step": 15000,
+  "job_ids": [
+    "2257377"
+  ],
+  "checkpoint_retained": true
+}

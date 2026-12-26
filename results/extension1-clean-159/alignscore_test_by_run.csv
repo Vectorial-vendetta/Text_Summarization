@@ -1,0 +1,10 @@
+run,method,seed,n_test,alignscore_mean,human_reference_mean
+bart-base_mle_s42,MLE,42,819,0.54565663,0.79540276
+bart-base_mle_s43,MLE,43,819,0.54410074,0.79540276
+bart-base_mle_s44,MLE,44,819,0.54290153,0.79540276
+bart-base_seqdistill_s42,SeqDistill,42,819,0.67365254,0.79540276
+bart-base_seqdistill_s43,SeqDistill,43,819,0.66106359,0.79540276
+bart-base_seqdistill_s44,SeqDistill,44,819,0.6732343,0.79540276
+bart-base_pairs_s42,PairContrast,42,819,0.68317376,0.79540276
+bart-base_pairs_s43,PairContrast,43,819,0.66862616,0.79540276
+bart-base_pairs_s44,PairContrast,44,819,0.66127667,0.79540276
